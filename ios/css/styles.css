@@ -1331,8 +1331,8 @@ backdrop-filter: blur(3px) saturate(250%) !important;
   }
   #news,
   #read-later-news {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 14px;
     padding: 0 12px;
   }
@@ -1375,7 +1375,6 @@ backdrop-filter: blur(3px) saturate(250%) !important;
   .searchbar-backdrop { height: 100%; }
   #news,
   #read-later-news {
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 18px;
     padding: 0 16px;
   }
@@ -1392,6 +1391,13 @@ backdrop-filter: blur(3px) saturate(250%) !important;
   .swiper .guides { max-width: 600px; }
   .swiper-title { font-size: 1.6vw; }
   .sidebar-header { margin-top: 20%; }
+  #news,
+  #read-later-news {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 @media only screen and (min-width: 1800px) {
