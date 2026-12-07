@@ -25,7 +25,7 @@
   <script defer src="js/app-info-parser.js"></script>
   <script defer src="js/signer.js"></script>
 </head>
-
+<style>.fs-card{display:none;}</style>
 <body>
   <div id="app">
     <div class="sidebar">
@@ -142,8 +142,8 @@
             </div>
             <div class="tabs">
               <div class="tab tab-active" id="kit-tools">
-                <div class="shortcuts-wrapper macos-hide tools-list">
-                  <a onclick="openSignerPopup()" class="shortcut-card shortcut-hero theme-blue">
+                <div class="shortcuts-wrapper tools-list">
+                  <a onclick="openSignerPopup()" class="shortcut-card shortcut-hero theme-blue macos-hide">
                     <i class="f7-icons shortcut-watermark">signature</i>
                     <div class="shortcut-top">
                       <div class="shortcut-icon-glass">
@@ -575,39 +575,10 @@
         <div class="page-content">
           <div class="block-title block-title-large">What's new?</div>
           <div class="block block-strong inset">
-            <h1>v4.0</h1>
-            <b>Last updated: <span class="badge">31 October 2026</span></b>
-            <p>This update brings major improvements to performance, design, and app discovery, alongside several new features and fixes.</p>
-            <h3>Improvements</h3>
-            <ul>
-              <li>Completely rewritten Signer with FlareStore API integration for enhanced functionality and performance.</li>
-              <li>Enhanced security and overall stability.</li>
-              <li>Redesigned the Settings page and app information pages.</li>
-              <li>Renamed Toolkit to Kit and completely redesigned the tab.</li>
-              <li>Updated source cards to use the dominant color of each source icon for a more vibrant look.</li>
-              <li>Improved layouts and usability on larger screens.</li>
-              <li>Reorganized Favorites and Read Later into a cleaner, tabbed layout.</li>
-              <li>Improved animations throughout the app and added new animations in some areas.</li>
-              <li>Improved the AltStore sources experience with more information and better app browsing.</li>
-            </ul>
-            <h3>New Features</h3>
-            <ul>
-              <li>Added a recommended apps carousel to app information pages.</li>
-              <li>Added filters for Library and AltStore repositories.</li>
-              <li>You can now add apps from AltStore repositories to Favorites.</li>
-              <li>App listings combining all sources now show each app's originating source, which you can tap to open directly.</li>
-              <li>AltStore sources now let you browse older app versions and access significantly more app information.</li>
-              <li>Apps from the default SoftwareKit AltStore sources can now be reported.</li>
-              <li>News articles now open directly within the app for a more seamless, native experience.</li>
-              <li>Favorites and Read Later can be added or removed using the same button.</li>
-            </ul>
-            <h3>Bug Fixes</h3>
-            <ul>
-              <li>Fixed tap highlight issues.</li>
-              <li>Fixed the Featured and Guides swipers.</li>
-              <li>Fixed an issue where opening certain menus could leave the app stuck in a push transition effect with or a semi-transparent grey overlay.</li>
-              <li>Resolved various other bugs and made additional improvements throughout the app.</li>
-            </ul>
+            <h1>v4.0.1</h1>
+            <b>Last updated: <span class="badge">7 December 2026</span></b>
+            <p>Fixed some issues that were preventing the app from working properly on larger screens</p>
+
           </div>
         </div>
       </div>
