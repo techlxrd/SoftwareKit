@@ -9,6 +9,124 @@ const app = new Framework7({
   popover: { verticalPosition: 'auto' },
   serviceWorker: { path: './service-worker.js' },
 });
+(() => {
+  const MOBILE_MAX_WIDTH = 619;
+
+  function isLargerThanMobile() {
+    return window.innerWidth > MOBILE_MAX_WIDTH;
+  }
+
+  function stripNoPushFromElement(el) {
+    if (!el || !el.classList) return;
+    if (isLargerThanMobile() && el.classList.contains('no-push')) {
+      el.classList.remove('no-push');
+    }
+  }
+
+  function stripNoPushFromAll() {
+    if (!isLargerThanMobile()) return;
+    document.querySelectorAll('.popup.no-push').forEach(stripNoPushFromElement);
+  }
+
+  function patchFramework7PopupApi() {
+    const f7App = window.app || window.f7;
+    if (!f7App || !f7App.popup) return false;
+
+    if (typeof f7App.popup.create === 'function' && !f7App.popup.create.__noPushPatched) {
+      const origCreate = f7App.popup.create.bind(f7App.popup);
+      f7App.popup.create = function patchedCreate(params = {}) {
+        const nextParams = { ...params };
+        if (isLargerThanMobile()) {
+          nextParams.push = false;
+          if (typeof nextParams.cssClass === 'string') {
+            nextParams.cssClass = nextParams.cssClass
+              .split(/\s+/)
+              .filter((c) => c && c !== 'no-push')
+              .join(' ');
+          }
+          if (nextParams.el) {
+            const targetEl =
+              typeof nextParams.el === 'string'
+                ? document.querySelector(nextParams.el)
+                : nextParams.el[0] || nextParams.el;
+            stripNoPushFromElement(targetEl);
+          }
+        }
+        const instance = origCreate(nextParams);
+        if (instance && instance.el) {
+          stripNoPushFromElement(instance.el[0] || instance.el);
+        }
+        return instance;
+      };
+      f7App.popup.create.__noPushPatched = true;
+    }
+
+    if (typeof f7App.popup.open === 'function' && !f7App.popup.open.__noPushPatched) {
+      const origOpen = f7App.popup.open.bind(f7App.popup);
+      f7App.popup.open = function patchedOpen(popupEl, animate, callback) {
+        const targetEl =
+          typeof popupEl === 'string'
+            ? document.querySelector(popupEl)
+            : popupEl && popupEl[0]
+              ? popupEl[0]
+              : popupEl;
+        stripNoPushFromElement(targetEl);
+        return origOpen(popupEl, animate, callback);
+      };
+      f7App.popup.open.__noPushPatched = true;
+    }
+
+    return true;
+  }
+
+  function observeNewPopups() {
+    if (!document.body || typeof MutationObserver === 'undefined') return;
+    const observer = new MutationObserver((mutations) => {
+      if (!isLargerThanMobile()) return;
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.matches && node.matches('.popup.no-push')) {
+            stripNoPushFromElement(node);
+          }
+          if (node.querySelectorAll) {
+            node.querySelectorAll('.popup.no-push').forEach(stripNoPushFromElement);
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+  }
+
+  function init() {
+    stripNoPushFromAll();
+    patchFramework7PopupApi();
+    observeNewPopups();
+
+    const retryPatchTimer = setInterval(() => {
+      if (patchFramework7PopupApi()) {
+        clearInterval(retryPatchTimer);
+      }
+    }, 100);
+    setTimeout(() => clearInterval(retryPatchTimer), 5000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  window.addEventListener('resize', stripNoPushFromAll, { passive: true });
+  window.addEventListener('orientationchange', stripNoPushFromAll, { passive: true });
+
+  document.addEventListener('popup:beforeopen', (e) => stripNoPushFromElement(e.target), true);
+  document.addEventListener('popup:open', (e) => stripNoPushFromElement(e.target), true);
+})();
 let _popupTransitioning = false;
 (function fixPopupStackingAndPush() {
   const root = app.el || document.body;
